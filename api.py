@@ -90,7 +90,7 @@ async def options_search():
 
 @app.post("/search/")
 def search_verses(request: SearchRequest):
-    if not request.query:
+    if not request.query.strip():
         raise HTTPException(status_code=400, detail="Query cannot be empty")
 
     if embedding_model is None or verse_embeddings is None or not gita_data:
