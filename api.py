@@ -78,7 +78,8 @@ def get_verse_explanation(query: str, verse_text: str) -> str:
     
     try:
         prompt = f"Question: {query}\nVerse from Bhagavad Gita: {verse_text}\nExplain this verse in context of the question:"
-        response = model.generate_content(prompt)
+        temperature = float(os.getenv("GEMINI_TEMPERATURE", "0.7"))
+        response = model.generate_content(prompt, generation_config={"temperature": temperature})
         return response.text if response.text else "Unable to generate explanation at this time."
     except Exception as e:
         print(f"Error generating explanation: {str(e)}")
