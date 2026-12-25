@@ -46,7 +46,7 @@ Prerequisites: Python 3.10 or newer (CI uses 3.11), and Node.js 18 or newer.
 Environment variables:
 
 - `GOOGLE_API_KEY` (backend, optional): Gemini key for the explanations. It can go in a `.env` file at the repo root.
-- `NEXT_PUBLIC_API_URL` (frontend, optional): backend base URL. If unset, the frontend calls the hosted API at `https://gitagpt-api.onrender.com`.
+- `NEXT_PUBLIC_API_URL` (frontend, optional): backend base URL. If unset, the frontend calls the hosted API at `https://gitagpt-1.onrender.com`.
 
 ### Google Gemini API key
 
