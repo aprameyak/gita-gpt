@@ -1,15 +1,16 @@
+import json
+import os
+
+import numpy as np
 import uvicorn
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-import os
-import numpy as np
 from fastembed import TextEmbedding
-import google.generativeai as genai
-from dotenv import load_dotenv
-import json
+from pydantic import BaseModel
 
 from etl import EMBEDDING_MODEL, EMBEDDINGS_FILE, MODEL_CACHE, normalize
+from llm import build_model, complete
 
 # Load environment variables
 load_dotenv()
@@ -24,21 +25,10 @@ def load_verses():
         print(f"Error loading verses: {e}")
         return []
 
-# Configure Gemini
-api_key = os.getenv("GOOGLE_API_KEY")
-if not api_key:
-    print("WARNING: GOOGLE_API_KEY not found, AI explanations will be disabled")
-    api_key = None
-
-if api_key:
-    try:
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel('gemini-2.5-flash-lite')
-    except Exception as e:
-        print(f"Error configuring Gemini: {e}")
-        model = None
-else:
-    model = None
+# Configure the LLM
+model = build_model()
+if model is None:
+    print("WARNING: no LLM provider configured, AI explanations will be disabled")
 
 # Initialize models
 try:
@@ -51,7 +41,7 @@ except Exception as e:
 try:
     verse_embeddings = np.load(EMBEDDINGS_FILE)
 except Exception as e:
-    print(f"Error loading verse embeddings: {str(e)}")
+    print(f"Error loading verse embeddings: {e!s}")
     verse_embeddings = None
 
 gita_data = load_verses()
@@ -79,10 +69,10 @@ def get_verse_explanation(query: str, verse_text: str) -> str:
     try:
         prompt = f"Question: {query}\nVerse from Bhagavad Gita: {verse_text}\nExplain this verse in context of the question:"
         temperature = float(os.getenv("GEMINI_TEMPERATURE", "0.7"))
-        response = model.generate_content(prompt, generation_config={"temperature": temperature})
-        return response.text if response.text else "Unable to generate explanation at this time."
+        text = complete(build_model(temperature) or model, prompt)
+        return text if text else "Unable to generate explanation at this time."
     except Exception as e:
-        print(f"Error generating explanation: {str(e)}")
+        print(f"Error generating explanation: {e!s}")
         return "Unable to generate explanation at this time."
 
 @app.options("/search/")
@@ -130,7 +120,7 @@ def search_verses(request: SearchRequest):
         return {"query": request.query, "matches": formatted_results}
     
     except Exception as e:
-        print(f"Search error: {str(e)}")
+        print(f"Search error: {e!s}")
         raise HTTPException(status_code=500, detail="Internal server error during search")
 
 @app.get("/")
