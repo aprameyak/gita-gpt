@@ -65,6 +65,7 @@ function CopyButton({ text }: { text: string }) {
 export default function Home() {
   const [query, setQuery] = useState<string>("");
   const [results, setResults] = useState<SearchMatch[]>([]);
+  const offline = results.every(match => match.ai_explanation === "AI explanations are currently unavailable.");
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [searched, setSearched] = useState<boolean>(false);
@@ -226,6 +227,7 @@ export default function Home() {
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-gray-900 mb-4">Wisdom from the Bhagavad Gita</h2>
               <p className="text-gray-600">Found {results.length} relevant verse{results.length > 1 ? 's' : ''} for your question</p>
+              {offline && <p className="mt-2 text-gray-600">Verse search is available. AI explanations are turned off.</p>}
             </div>
 
             {results.map((match, index) => (
@@ -267,13 +269,15 @@ export default function Home() {
                         <p className="text-gray-700 leading-relaxed">{match.interpretation}</p>
                       </div>
 
-                      <div className="p-4 bg-purple-50 rounded-xl border-l-4 border-purple-400">
-                        <div className="flex items-center justify-between mb-2">
-                          <h4 className="text-purple-800 font-semibold">Explanation</h4>
-                          <CopyButton text={match.ai_explanation} />
+                      {!offline && (
+                        <div className="p-4 bg-purple-50 rounded-xl border-l-4 border-purple-400">
+                          <div className="flex items-center justify-between mb-2">
+                            <h4 className="text-purple-800 font-semibold">Explanation</h4>
+                            <CopyButton text={match.ai_explanation} />
+                          </div>
+                          <p className="text-gray-700 leading-relaxed">{match.ai_explanation}</p>
                         </div>
-                        <p className="text-gray-700 leading-relaxed">{match.ai_explanation}</p>
-                      </div>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastembed import TextEmbedding
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from etl import EMBEDDING_MODEL, EMBEDDINGS_FILE, MODEL_CACHE, normalize
 from llm import build_model, complete
@@ -59,7 +59,7 @@ app.add_middleware(
 
 class SearchRequest(BaseModel):
     query: str
-    top_k: int = 3
+    top_k: int = Field(default=3, ge=1, le=10, strict=True)
 
 def get_verse_explanation(query: str, verse_text: str) -> str:
     """Generate explanation for a verse using Gemini"""
@@ -91,8 +91,7 @@ def search_verses(request: SearchRequest):
         # Cosine similarity against the precomputed verse embeddings
         query_vector = normalize(list(embedding_model.embed([request.query])))[0]
         similarities = verse_embeddings @ query_vector
-        top_k = max(1, min(request.top_k, 10))
-        top_ids = np.argsort(-similarities)[:top_k]
+        top_ids = np.argsort(-similarities)[:request.top_k]
 
         formatted_results = []
         for i, verse_id in enumerate(top_ids):

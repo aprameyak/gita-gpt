@@ -14,6 +14,10 @@ curl -X POST http://localhost:8000/search/ \
   -d '{"query": "How should I act without worrying about results?", "top_k": 3}'
 ```
 
+### Search parameters
+
+Send a JSON object with a required string `query` and an optional integer `top_k` (1–10, default 3). A blank query returns HTTP 400. A missing query, invalid types and out-of-range limits return HTTP 422. Verse search still works without an explanation provider.
+
 The response lists the matches in rank order. Each match has these fields:
 
 ```
