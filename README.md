@@ -93,8 +93,6 @@ docker build -t gitagpt .
 docker run -p 8000:8000 -e PORT=8000 -e GOOGLE_API_KEY=<your key> gitagpt
 ```
 
-The Dockerfile uses `python:3.9-slim`, but `requirements.txt` asks for `numpy>=2.1`, which needs Python 3.10 or newer. If the image build fails at `pip install`, raise the base image version.
-
 There are no automated tests. CI installs the backend requirements and builds the frontend.
 
 ## How it works
@@ -117,7 +115,6 @@ verse.json         Verse text, transliteration, and word meanings
 Dockerfile         Backend image (runs etl.py during build)
 render.yaml        Render service definition
 frontend/          Next.js app (app/page.tsx)
-vercel.json        Vercel build config for frontend/
 ```
 
 ## Contributing
